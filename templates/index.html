@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Language Translator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #f2f2f2, #e6f0ff);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            margin-top: 50px;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 90%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        select, input[type="submit"], button {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        input[type="submit"] {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 30px;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-left: 5px solid #007bff;
+            border-radius: 8px;
+        }
+
+        .result p {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        .mic-btn {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .textarea-wrapper {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Language Translator</h1>
+
+        <form method="POST" action="/trans">
+            <label for="text">Enter Text:</label>
+            <div class="textarea-wrapper">
+                <textarea name="text" id="text-input" rows="5" placeholder="Enter your text here..." required></textarea>
+                <button type="button" onclick="startListening()" class="mic-btn" title="Speak your input">🎤</button>
+            </div>
+
+            <label for="target_lang">Translate to:</label>
+            <select name="target_lang" required>
+                {% for code, lang in languages.items() %}
+                    <option value="{{ code }}">{{ lang }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="submit" value="Translate">
+        </form>
+
+        {% if detected_lang %}
+        <div class="result">
+            <p><strong>Detected Language:</strong> {{ languages[detected_lang] }} ({{ detected_lang }})</p>
+            <p><strong>Translated Text:</strong> <span id="translated-text">{{ translation }}</span></p>
+            <button onclick="speakText()">🔊 Speak</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function startListening() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'ur-PK';  // Set to match expected spoken language
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const spokenText = event.results[0][0].transcript;
+                document.getElementById("text-input").value = spokenText;
+            };
+
+            recognition.onerror = function(event) {
+                alert('Error occurred in recognition: ' + event.error);
+            };
+        }
+
+        function speakText() {
+            const text = document.getElementById("translated-text").innerText;
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = 'en'; // Change dynamically if needed
+            window.speechSynthesis.speak(speech);
+        }
+    </script>
+</body>
+</html>
